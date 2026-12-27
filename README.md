@@ -45,6 +45,9 @@ End-to-end MLOps pipeline for predicting university student dropout risk, built 
 ## Setup
 
 ```bash
+git clone https://github.com/YoStoo/student-dropout-mlops.git
+cd student-dropout-mlops
+
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -52,17 +55,10 @@ pip install -r requirements.txt
 
 ## Pull Data with DVC
 
-The raw dataset is tracked with DVC (`data/raw/student_dropout.csv.dvc`) and excluded from Git via `.gitignore`.
+The raw dataset is tracked with DVC (`data/raw/student_dropout.csv.dvc`) and excluded from Git via `.gitignore`. The default DVC remote is public and read over HTTPS from the `dvc-storage` branch of this repo, so `dvc pull` works right after cloning with no credentials:
 
 ```bash
 dvc pull
-```
-
-If running in a fresh environment without access to the local DVC remote, you can fetch the exact upstream dataset directly:
-
-```bash
-mkdir -p data/raw
-curl -fsSL https://raw.githubusercontent.com/TripleTen-DS/Dataset/refs/heads/main/student_dropout_dataset.csv -o data/raw/student_dropout.csv
 ```
 
 ## Training & MLflow Experiment Tracking

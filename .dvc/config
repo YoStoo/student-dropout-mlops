@@ -1,4 +1,4 @@
 [core]
-    remote = localremote
-['remote "localremote"']
-    url = /tmp/s17-dvc-remote
+    remote = storage
+['remote "storage"']
+    url = https://raw.githubusercontent.com/YoStoo/student-dropout-mlops/dvc-storage
