@@ -1,0 +1,30 @@
+data:
+  raw_path: data/raw/student_dropout.csv
+  target_column: Dropout
+  test_size: 0.2
+  random_state: 42
+
+model:
+  type: random_forest
+  params:
+    n_estimators: 100
+    max_depth: 6
+    class_weight: balanced
+    random_state: 42
+    n_jobs: -1
+
+evaluation:
+  primary_metric: roc_auc
+  min_performance_threshold: 0.75
+
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment_name: student-dropout-mlops
+  run_name: exp3_rf_depth6
+
+output:
+  model_path: models/dropout_model.joblib
+
+monitoring:
+  drift_share_threshold: 0.25
+  report_path: reports/drift_report.html

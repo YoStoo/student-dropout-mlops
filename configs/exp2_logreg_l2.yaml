@@ -1,0 +1,28 @@
+data:
+  raw_path: data/raw/student_dropout.csv
+  target_column: Dropout
+  test_size: 0.2
+  random_state: 42
+
+model:
+  type: logistic_regression
+  params:
+    C: 0.1
+    max_iter: 1000
+    random_state: 42
+
+evaluation:
+  primary_metric: roc_auc
+  min_performance_threshold: 0.75
+
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment_name: student-dropout-mlops
+  run_name: exp2_logreg_c01
+
+output:
+  model_path: models/dropout_model.joblib
+
+monitoring:
+  drift_share_threshold: 0.25
+  report_path: reports/drift_report.html

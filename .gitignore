@@ -1,0 +1,26 @@
+# Raw and processed data (tracked by DVC via .dvc pointer files)
+/data/raw/*.csv
+/data/processed/
+
+# Trained model artifacts
+models/*.joblib
+models/*.pkl
+
+# MLflow tracking artifacts
+mlruns/
+mlflow.db
+mlartifacts/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

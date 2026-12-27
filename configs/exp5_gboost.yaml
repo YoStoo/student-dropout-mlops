@@ -1,0 +1,29 @@
+data:
+  raw_path: data/raw/student_dropout.csv
+  target_column: Dropout
+  test_size: 0.2
+  random_state: 42
+
+model:
+  type: gradient_boosting
+  params:
+    n_estimators: 150
+    learning_rate: 0.05
+    max_depth: 4
+    random_state: 42
+
+evaluation:
+  primary_metric: roc_auc
+  min_performance_threshold: 0.75
+
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment_name: student-dropout-mlops
+  run_name: exp5_gboost_lr005
+
+output:
+  model_path: models/dropout_model.joblib
+
+monitoring:
+  drift_share_threshold: 0.25
+  report_path: reports/drift_report.html
