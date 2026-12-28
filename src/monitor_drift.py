@@ -53,9 +53,10 @@ def run_drift_check(
     reference_df: pd.DataFrame,
     current_df: pd.DataFrame,
     report_path: str | Path,
+    drift_share_threshold: float = 0.25,
 ) -> dict:
     """Run Evidently DataDriftPreset across all features and save HTML report."""
-    report = Report(metrics=[DataDriftPreset()])
+    report = Report(metrics=[DataDriftPreset(drift_share=drift_share_threshold)])
     report.run(
         reference_data=reference_df[FEATURE_COLUMNS],
         current_data=current_df[FEATURE_COLUMNS],
@@ -81,6 +82,7 @@ def run_drift_check(
             )
 
     return {
+        "drift_share_threshold": float(dataset_drift["drift_share"]),
         "n_columns": int(dataset_drift["number_of_columns"]),
         "n_drifted": int(dataset_drift["number_of_drifted_columns"]),
         "drift_share": float(dataset_drift["share_of_drifted_columns"]),
@@ -124,7 +126,12 @@ def main() -> None:
     )
 
     production_df = simulate_production_data(X_test, random_state=data_cfg["random_state"])
-    summary = run_drift_check(X_train, production_df, report_path=report_path)
+    summary = run_drift_check(
+        X_train,
+        production_df,
+        report_path=report_path,
+        drift_share_threshold=threshold,
+    )
 
     print(
         f"Drift check complete: {summary['n_drifted']}/{summary['n_columns']} features drifted "

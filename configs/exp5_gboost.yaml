@@ -22,7 +22,7 @@ mlflow:
   run_name: exp5_gboost_lr005
 
 output:
-  model_path: models/dropout_model.joblib
+  model_path: models/exp5_gboost.joblib
 
 monitoring:
   drift_share_threshold: 0.25

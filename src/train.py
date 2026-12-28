@@ -108,8 +108,6 @@ def train(config_path: str | Path) -> tuple[Pipeline, dict[str, float]]:
         mlflow.sklearn.log_model(pipeline, artifact_path="model")
 
     model_path = Path(output_cfg["model_path"])
-    model_path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(pipeline, model_path)
 
     primary_metric = eval_cfg["primary_metric"]
     min_threshold = float(eval_cfg["min_performance_threshold"])
@@ -118,12 +116,12 @@ def train(config_path: str | Path) -> tuple[Pipeline, dict[str, float]]:
     print(f"Run '{run_name}' ({model_cfg['type']}) finished | data_version={data_version}")
     for k, v in metrics.items():
         print(f"  {k}: {v:.4f}")
-    print(f"Saved model to {model_path}")
 
     if primary_score < min_threshold:
         print(
             f"QUALITY GATE FAILED: {primary_metric}={primary_score:.4f} "
-            f"< min_performance_threshold={min_threshold:.4f}",
+            f"< min_performance_threshold={min_threshold:.4f}. "
+            f"Model not saved to {model_path}.",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -132,6 +130,10 @@ def train(config_path: str | Path) -> tuple[Pipeline, dict[str, float]]:
         f"QUALITY GATE PASSED: {primary_metric}={primary_score:.4f} "
         f">= {min_threshold:.4f}"
     )
+
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(pipeline, model_path)
+    print(f"Saved model to {model_path}")
     return pipeline, metrics
 
 

@@ -23,7 +23,7 @@ mlflow:
   run_name: exp4_rf_depth12
 
 output:
-  model_path: models/dropout_model.joblib
+  model_path: models/exp4_rf_deep.joblib
 
 monitoring:
   drift_share_threshold: 0.25

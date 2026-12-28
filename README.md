@@ -36,7 +36,9 @@ End-to-end MLOps pipeline for predicting university student dropout risk, built 
 ├── tests/
 │   ├── test_preprocess.py             # 7 unit tests (imputation, encoding, immutability, errors)
 │   ├── test_data.py                   # 4 data validation tests on tracked dataset
-│   └── test_model.py                  # 3 model behavior & minimum performance tests
+│   ├── test_model.py                  # 3 model behavior & minimum performance tests
+│   ├── test_training.py               # 5 tests (per-experiment model files, quality gate before saving)
+│   └── test_monitoring.py             # 2 tests (drift report uses configured 0.25 threshold)
 ├── MONITORING.md                      # Written drift analysis and action plan
 ├── pytest.ini
 └── requirements.txt                   # Pinned Python 3.11 dependencies
@@ -55,7 +57,12 @@ pip install -r requirements.txt
 
 ## Pull Data with DVC
 
-The raw dataset is tracked with DVC (`data/raw/student_dropout.csv.dvc`) and excluded from Git via `.gitignore`. The default DVC remote is public and read over HTTPS from the `dvc-storage` branch of this repo, so `dvc pull` works right after cloning with no credentials:
+The raw dataset is tracked with DVC (`data/raw/student_dropout.csv.dvc`) and excluded from Git via `.gitignore`. The default DVC remote (`storage` in `.dvc/config`) is external, public, read-only HTTPS storage hosted on Cloudflare Workers, completely outside this Git repository, so `dvc pull` works right after cloning with no credentials:
+
+```
+https://student-dropout-dvc.bitaxeradar.workers.dev
+```
+
 
 ```bash
 dvc pull
@@ -91,6 +98,8 @@ python src/compare_experiments.py --config configs/config.yaml
 
 **Selected production model:** `exp1_logreg_balanced` (configured in `configs/config.yaml`). It ties for the highest ROC-AUC (`0.8204`) while achieving the best F1 (`0.5821`) and recall (`0.7601`), catching 76% of at-risk students instead of missing ~60% with unbalanced defaults.
 
+Each experiment config writes its model to its own file (`models/exp1_logreg.joblib`, `models/exp2_logreg_l2.joblib`, ...), so experiments never overwrite each other; the production config saves `models/dropout_model.joblib`. The quality gate (`roc_auc >= min_performance_threshold`) runs **before** the model is saved: if it fails, no model file is written and training exits with code `1`.
+
 Evaluate the saved model overall and across `Department` subgroups:
 
 ```bash
@@ -103,7 +112,7 @@ python src/evaluate.py --config configs/config.yaml
 pytest tests/ -v
 ```
 
-All 14 tests cover preprocessing unit behavior (7), dataset schema/ranges (4), and model output/threshold checks (3).
+All 21 tests cover preprocessing unit behavior (7), dataset schema/ranges (4), model output/threshold checks (3), per-experiment model saving and the quality gate (5), and the drift monitoring threshold (2).
 
 ## CI/CD (GitHub Actions)
 
@@ -118,4 +127,4 @@ All 14 tests cover preprocessing unit behavior (7), dataset schema/ranges (4), a
 python src/monitor_drift.py --config configs/config.yaml
 ```
 
-Compares the training reference split against a simulated production batch using Evidently `DataDriftPreset`, writes an interactive HTML report to `reports/drift_report.html`, prints drifted features and drift share, and exits with code `1` when drift share exceeds `monitoring.drift_share_threshold` (`0.25`). See [MONITORING.md](MONITORING.md) for the full drift analysis.
+Compares the training reference split against a simulated production batch using Evidently `DataDriftPreset(drift_share=...)` with the configured `0.25` threshold, writes an interactive HTML report to `reports/drift_report.html`, prints drifted features and drift share, and exits with code `1` when drift share exceeds `monitoring.drift_share_threshold` (`0.25`). See [MONITORING.md](MONITORING.md) for the full drift analysis.

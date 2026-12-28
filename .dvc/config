@@ -1,4 +1,4 @@
 [core]
     remote = storage
 ['remote "storage"']
-    url = https://raw.githubusercontent.com/YoStoo/student-dropout-mlops/dvc-storage
+    url = https://student-dropout-dvc.bitaxeradar.workers.dev

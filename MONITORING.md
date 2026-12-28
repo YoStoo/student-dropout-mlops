@@ -9,6 +9,7 @@ This document summarizes the Evidently `DataDriftPreset` check implemented in `s
 - **Overall drift share:** **35.29%** (6 of 17 features drifted)
 - **Alert threshold:** `25.00%` (`monitoring.drift_share_threshold: 0.25` in `configs/config.yaml`)
 - **Alert status:** **TRIGGERED** (`src/monitor_drift.py` exits with status code `1`)
+- **Evidently report threshold:** `0.25`, passed explicitly via `DataDriftPreset(drift_share=0.25)`, so the HTML report reads "Dataset Drift is detected. Dataset drift detection threshold is 0.25"
 
 ## 1. Which Features Drifted and Why
 

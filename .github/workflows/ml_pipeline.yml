@@ -27,7 +27,7 @@ jobs:
 
       - name: Pull dataset with DVC
         run: |
-          dvc pull || (mkdir -p data/raw && curl -fsSL https://raw.githubusercontent.com/TripleTen-DS/Dataset/refs/heads/main/student_dropout_dataset.csv -o data/raw/student_dropout.csv)
+          dvc pull
 
       - name: Run pytest suite
         run: pytest tests/ -v
@@ -53,7 +53,7 @@ jobs:
 
       - name: Pull dataset with DVC
         run: |
-          dvc pull || (mkdir -p data/raw && curl -fsSL https://raw.githubusercontent.com/TripleTen-DS/Dataset/refs/heads/main/student_dropout_dataset.csv -o data/raw/student_dropout.csv)
+          dvc pull
 
       - name: Run training pipeline
         run: python src/train.py --config configs/config.yaml
